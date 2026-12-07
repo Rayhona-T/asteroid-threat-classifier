@@ -1,0 +1,27 @@
+[theme]
+base = "dark"
+primaryColor = "#2D7E91"
+backgroundColor = "#07111F"
+secondaryBackgroundColor = "#0E1A2A"
+textColor = "#EAF0F6"
+blueColor = "#76CCD8"
+greenColor = "#68C99A"
+orangeColor = "#F0B85A"
+redColor = "#F07B80"
+violetColor = "#A99AD7"
+linkColor = "#76CCD8"
+borderColor = "#2B4057"
+font = "Segoe UI, Arial, sans-serif"
+headingFont = "Segoe UI, Arial, sans-serif"
+codeFont = "Cascadia Code, Consolas, monospace"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontSizes = ["2.25rem", "1.75rem", "1.375rem", "1.125rem", "1rem", "0.875rem"]
+headingFontWeights = [650, 600, 550, 500, 450, 400]
+baseRadius = "medium"
+buttonRadius = "medium"
+paddingTop = "1.5rem"
+paddingBottom = "2rem"
+showWidgetBorder = true
+showSidebarBorder = true
+chartCategoricalColors = ["#76CCD8", "#A99AD7", "#68C99A", "#F0B85A", "#F07B80"]

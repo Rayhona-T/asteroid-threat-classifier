@@ -1,0 +1,178 @@
+:root {
+  color-scheme: dark;
+  --atc-background: #07111F;
+  --atc-secondary-background: #0E1A2A;
+  --atc-panel: #142235;
+  --atc-raised-surface: #1B2C40;
+  --atc-border: #2B4057;
+  --atc-text: #EAF0F6;
+  --atc-muted-text: #A9B6C7;
+  --atc-ice-blue: #76CCD8;
+  --atc-primary-action: #2D7E91;
+  --atc-muted-violet: #A99AD7;
+  --atc-green: #68C99A;
+  --atc-amber: #F0B85A;
+  --atc-red: #F07B80;
+  --atc-radius: 0.75rem;
+  --atc-space: 1rem;
+}
+
+body {
+  background-color: var(--atc-background);
+}
+
+.stApp {
+  isolation: isolate;
+  background-color: transparent;
+}
+
+.atc-celestial-layer {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.atc-nebula {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 10% 12%, rgb(45 126 145 / 12%), transparent 34%),
+    radial-gradient(ellipse at 88% 82%, rgb(169 154 215 / 9%), transparent 32%);
+}
+
+.atc-star-field {
+  position: absolute;
+  inset: 0;
+  opacity: 0.35;
+  background-image:
+    radial-gradient(1px 1px at 11% 22%, rgb(234 240 246 / 78%) 45%, transparent 100%),
+    radial-gradient(1px 1px at 37% 68%, rgb(118 204 216 / 75%) 45%, transparent 100%),
+    radial-gradient(1px 1px at 63% 31%, rgb(234 240 246 / 70%) 45%, transparent 100%),
+    radial-gradient(1px 1px at 84% 57%, rgb(169 154 215 / 72%) 45%, transparent 100%),
+    radial-gradient(1px 1px at 72% 88%, rgb(234 240 246 / 65%) 45%, transparent 100%);
+  background-size: 390px 320px;
+  animation: atc-twinkle 18s ease-in-out infinite alternate;
+}
+
+.atc-orbit {
+  position: absolute;
+  width: 13rem;
+  height: 5rem;
+  border: 1px solid rgb(118 204 216 / 17%);
+  border-radius: 50%;
+  animation: atc-drift 52s ease-in-out infinite alternate;
+}
+
+.atc-orbit--one {
+  top: 17%;
+  right: 8%;
+  transform: rotate(-24deg);
+}
+
+.atc-orbit--two {
+  right: 19%;
+  bottom: 13%;
+  width: 9rem;
+  height: 3.5rem;
+  border-color: rgb(169 154 215 / 17%);
+  animation-delay: -24s;
+}
+
+.atc-asteroid {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 42% 58% 63% 37%;
+  background: var(--atc-ice-blue);
+  box-shadow: 0 0 0.75rem rgb(118 204 216 / 38%);
+  transform: translateY(-50%);
+}
+
+.atc-orbit--two .atc-asteroid {
+  background: var(--atc-muted-violet);
+  box-shadow: 0 0 0.75rem rgb(169 154 215 / 38%);
+}
+
+.atc-asteroid--drifter {
+  top: 72%;
+  left: 14%;
+  width: 0.35rem;
+  height: 0.35rem;
+  opacity: 0.55;
+  animation: atc-drift 64s ease-in-out infinite alternate-reverse;
+}
+
+.atc-panel {
+  padding: 1.25rem;
+  border: 1px solid var(--atc-border);
+  border-radius: var(--atc-radius);
+  background: linear-gradient(145deg, var(--atc-panel), var(--atc-secondary-background));
+}
+
+.atc-divider {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--atc-border), transparent);
+}
+
+.atc-eyebrow {
+  color: var(--atc-ice-blue);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.atc-muted {
+  color: var(--atc-muted-text);
+}
+
+.stApp :focus-visible {
+  outline: 3px solid var(--atc-ice-blue);
+  outline-offset: 3px;
+}
+
+@keyframes atc-twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 0.42;
+  }
+}
+
+@keyframes atc-drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(-16deg);
+    opacity: 0.38;
+  }
+  to {
+    transform: translate3d(-0.75rem, 0.5rem, 0) rotate(-11deg);
+    opacity: 0.68;
+  }
+}
+
+@media (max-width: 640px) {
+  .atc-orbit--one {
+    top: 11%;
+    right: -5rem;
+  }
+
+  .atc-orbit--two,
+  .atc-asteroid--drifter {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atc-star-field,
+  .atc-orbit,
+  .atc-asteroid--drifter {
+    animation: none;
+  }
+}
