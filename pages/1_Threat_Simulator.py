@@ -20,7 +20,7 @@ from src.input_validation import (
 )
 from src.metadata import MetadataError, load_feature_columns, load_metadata
 from src.model_service import ModelLoadError, load_model, predict_pha
-from src.scientific_copy import PHA_SCORE_LABEL
+from src.scientific_copy import FEATURE_DESCRIPTIONS, PHA_SCORE_LABEL
 
 LOGGER = logging.getLogger(__name__)
 
@@ -31,26 +31,18 @@ ERROR_KEY = "threat_simulator_error"
 
 FEATURE_PRESENTATION = {
     "absolute_magnitude": {
-        "label": "Absolute magnitude (H, mag)",
-        "help": "Absolute magnitude recorded for the asteroid in the supplied dataset.",
         "step": 0.01,
         "format": "%.2f",
     },
     "estimated_diameter_min": {
-        "label": "Estimated minimum diameter (km)",
-        "help": "The dataset's minimum estimated diameter, in kilometers.",
         "step": 0.0001,
         "format": "%.6f",
     },
     "relative_velocity": {
-        "label": "Relative velocity (km/s)",
-        "help": "Relative velocity at close approach, in kilometers per second.",
         "step": 0.01,
         "format": "%.4f",
     },
     "miss_distance": {
-        "label": "Miss distance (km)",
-        "help": "Distance at close approach, in kilometers.",
         "step": 1.0,
         "format": "%.2f",
     },
@@ -128,7 +120,7 @@ def _reset_simulator() -> None:
     st.session_state.pop(ERROR_KEY, None)
 
 
-st.subheader("Explore a model classification")
+st.subheader("Classification inputs")
 st.caption(
     "Enter four values used by the exported classifier. Input limits are the "
     "observed minimum and maximum for each feature in the supplied dataset."
@@ -163,13 +155,13 @@ with st.form("threat_simulator_form"):
             minimum, maximum = feature_bounds[feature]
             with input_column:
                 st.number_input(
-                    presentation["label"],
+                    FEATURE_DESCRIPTIONS[feature]["label"],
                     min_value=minimum,
                     max_value=maximum,
                     step=presentation["step"],
                     format=presentation["format"],
                     key=_input_key(feature),
-                    help=presentation["help"],
+                    help=FEATURE_DESCRIPTIONS[feature]["meaning"],
                 )
 
     submitted = st.form_submit_button(

@@ -96,6 +96,34 @@ def validate_metadata(metadata: Any, feature_columns: list[str]) -> None:
         raise MetadataError("Validation metadata must be an object.")
     if not isinstance(metadata["confusion_matrix"], dict):
         raise MetadataError("Confusion matrix metadata must be an object.")
+    confusion_matrix = metadata["confusion_matrix"]
+    confusion_matrix_fields = {
+        "true_negatives",
+        "false_positives",
+        "false_negatives",
+        "true_positives",
+    }
+    if confusion_matrix_fields.difference(confusion_matrix):
+        raise MetadataError("Confusion matrix metadata is incomplete.")
+    for field in confusion_matrix_fields:
+        value = confusion_matrix[field]
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise MetadataError(
+                f"Confusion matrix count {field!r} must be a non-negative integer."
+            )
+    test_observations = metadata["validation"].get("test_observations")
+    if (
+        isinstance(test_observations, bool)
+        or not isinstance(test_observations, int)
+        or test_observations < 1
+    ):
+        raise MetadataError(
+            "Validation metadata must include a positive test observation count."
+        )
+    if sum(confusion_matrix[field] for field in confusion_matrix_fields) != test_observations:
+        raise MetadataError(
+            "Confusion matrix counts do not sum to held-out test observations."
+        )
     if not isinstance(metadata["software"], dict):
         raise MetadataError("Software metadata must be an object.")
     if not isinstance(metadata["limitations"], list) or any(
