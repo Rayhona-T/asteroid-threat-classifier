@@ -1,0 +1,3 @@
+recursive-include streamlit_asteroid_scene/frontend/build *
+include streamlit_asteroid_scene/pyproject.toml
+include pyproject.toml

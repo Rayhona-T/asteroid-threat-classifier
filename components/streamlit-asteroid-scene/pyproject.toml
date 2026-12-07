@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "streamlit-asteroid-scene"
+version = "0.0.1"
+description = "Locally bundled 3D asteroid visualization for Streamlit"
+readme = "README.md"
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+authors = [{ name = "Asteroid Threat Classifier contributors", email = "noreply@example.invalid" }]
+dependencies = ["streamlit >= 1.51"]
+
+[tool.setuptools.packages.find]
+include = ["streamlit_asteroid_scene*"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+streamlit_asteroid_scene = ["frontend/build/**/*", "pyproject.toml"]

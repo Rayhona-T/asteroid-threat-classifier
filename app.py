@@ -1,6 +1,7 @@
 import logging
 
 import streamlit as st
+from streamlit_asteroid_scene import streamlit_asteroid_scene
 
 from components.metrics import render_metrics
 from components.notices import render_startup_error, render_scientific_disclaimer
@@ -29,6 +30,13 @@ def render_mission_control() -> None:
         target_column=metadata["target"],
         asteroid_id_column="asteroid_id",
         date_column="close_approach_date",
+    )
+
+    st.subheader("Deep-space observation chamber")
+    streamlit_asteroid_scene(key="mission-control-asteroid-scene", height=460)
+    st.caption(
+        "Procedural, illustrative scene only. It does not show a real asteroid, "
+        "measured trajectory, or collision-risk assessment."
     )
 
     intro, action = st.columns([2, 1], vertical_alignment="center")

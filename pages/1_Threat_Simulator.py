@@ -2,6 +2,7 @@ import logging
 
 import pandas as pd
 import streamlit as st
+from streamlit_asteroid_scene import streamlit_asteroid_scene
 
 from components.metrics import render_metrics
 from components.notices import (
@@ -21,6 +22,7 @@ from src.input_validation import (
 from src.metadata import MetadataError, load_feature_columns, load_metadata
 from src.model_service import ModelLoadError, load_model, predict_pha
 from src.scientific_copy import FEATURE_DESCRIPTIONS, PHA_SCORE_LABEL
+from src.visualization_parameters import map_visualization_parameters
 
 LOGGER = logging.getLogger(__name__)
 
@@ -120,7 +122,40 @@ def _reset_simulator() -> None:
     st.session_state.pop(ERROR_KEY, None)
 
 
+def _clear_classification_result() -> None:
+    st.session_state.pop(RESULT_KEY, None)
+    st.session_state.pop(ERROR_KEY, None)
+
+
+input_values = {
+    feature: float(st.session_state[_input_key(feature)])
+    for feature in feature_columns
+}
+visualization_parameters = map_visualization_parameters(
+    input_values,
+    feature_bounds,
+)
+
 st.subheader("Classification inputs")
+streamlit_asteroid_scene(
+    key="threat-simulator-asteroid-scene",
+    height=500,
+    visualization_parameters=visualization_parameters,
+    readout_values={
+        "diameter": f"{input_values['estimated_diameter_min']:.6f} km",
+        "velocity": f"{input_values['relative_velocity']:.4f} km/s",
+        "magnitude": f"{input_values['absolute_magnitude']:.2f} mag",
+        "distance": f"{input_values['miss_distance']:.2f} km",
+    },
+)
+st.caption(
+    "Diameter changes apparent size; relative velocity changes visual spin and "
+    "trail intensity; lower absolute magnitude brightens the neutral rendering "
+    "(not temperature or color); greater miss distance increases visual spacing. "
+    "These are conceptual mappings, not a physical orbit simulation or collision "
+    "probability. PHA classification remains separate and updates only when you "
+    "run the classifier."
+)
 st.caption(
     "Enter four values used by the exported classifier. Input limits are the "
     "observed minimum and maximum for each feature in the supplied dataset."
@@ -146,30 +181,31 @@ with st.container(border=True):
             width="stretch",
         )
 
-with st.form("threat_simulator_form"):
-    for row_start in range(0, len(feature_columns), 2):
-        row_features = feature_columns[row_start : row_start + 2]
-        input_columns = st.columns(len(row_features))
-        for input_column, feature in zip(input_columns, row_features):
-            presentation = FEATURE_PRESENTATION[feature]
-            minimum, maximum = feature_bounds[feature]
-            with input_column:
-                st.number_input(
-                    FEATURE_DESCRIPTIONS[feature]["label"],
-                    min_value=minimum,
-                    max_value=maximum,
-                    step=presentation["step"],
-                    format=presentation["format"],
-                    key=_input_key(feature),
-                    help=FEATURE_DESCRIPTIONS[feature]["meaning"],
-                )
+for row_start in range(0, len(feature_columns), 2):
+    row_features = feature_columns[row_start : row_start + 2]
+    input_columns = st.columns(len(row_features))
+    for input_column, feature in zip(input_columns, row_features):
+        presentation = FEATURE_PRESENTATION[feature]
+        minimum, maximum = feature_bounds[feature]
+        with input_column:
+            st.number_input(
+                FEATURE_DESCRIPTIONS[feature]["label"],
+                min_value=minimum,
+                max_value=maximum,
+                step=presentation["step"],
+                format=presentation["format"],
+                key=_input_key(feature),
+                help=FEATURE_DESCRIPTIONS[feature]["meaning"],
+                on_change=_clear_classification_result,
+            )
 
-    submitted = st.form_submit_button(
-        "Run Classification",
-        type="primary",
-        icon=":material/play_arrow:",
-        width="stretch",
-    )
+submitted = st.button(
+    "Run Classification",
+    key="threat_simulator_run_classification",
+    type="primary",
+    icon=":material/play_arrow:",
+    width="stretch",
+)
 
 st.button(
     "Reset inputs and result",
