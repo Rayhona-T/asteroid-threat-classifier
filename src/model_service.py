@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from src.config import MODEL_PATH
+from src.config import MODEL_PATH, resolve_project_path
 from src.scientific_copy import NON_PHA_CLASSIFICATION, PHA_CLASSIFICATION
 
 
@@ -37,21 +37,57 @@ def _load_model_cached(path_text: str, modified_ns: int, file_size: int):
     classifier = getattr(model, "named_steps", {}).get("classifier")
     if classifier is None or not hasattr(classifier, "classes_"):
         raise ModelLoadError("Exported pipeline has no fitted classifier class labels.")
-    positive_class_index(classifier.classes_)
+    try:
+        positive_class_index(classifier.classes_)
+    except ValueError as exc:
+        raise ModelLoadError(
+            f"Exported classifier has invalid class labels: {exc}"
+        ) from exc
     return model
 
 
-def load_model(path: Path = MODEL_PATH):
-    resolved_path = path.resolve()
+def validate_model_feature_configuration(
+    model,
+    feature_columns: Sequence[str],
+) -> None:
+    model_feature_names = getattr(model, "feature_names_in_", None)
+    if model_feature_names is None:
+        raise ModelLoadError(
+            "Exported classifier does not expose feature names; "
+            "cannot validate its input configuration."
+        )
+
+    if list(model_feature_names) != list(feature_columns):
+        raise ModelLoadError(
+            "Exported classifier feature names do not match "
+            "feature_columns.json order."
+        )
+
+    model_feature_count = getattr(model, "n_features_in_", None)
+    if model_feature_count != len(feature_columns):
+        raise ModelLoadError(
+            "Exported classifier feature count does not match feature_columns.json."
+        )
+
+
+def load_model(
+    path: Path = MODEL_PATH,
+    *,
+    feature_columns: Sequence[str] | None = None,
+):
+    resolved_path = resolve_project_path(path)
     try:
         file_stat = resolved_path.stat()
     except OSError as exc:
         raise ModelLoadError(f"Exported classifier is unavailable: {resolved_path}") from exc
-    return _load_model_cached(
+    model = _load_model_cached(
         str(resolved_path),
         file_stat.st_mtime_ns,
         file_stat.st_size,
     )
+    if feature_columns is not None:
+        validate_model_feature_configuration(model, feature_columns)
+    return model
 
 
 def positive_class_index(

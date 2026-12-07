@@ -12,7 +12,13 @@ from src.metadata import (
     load_metadata,
     validate_metadata,
 )
-from src.model_service import positive_class_probability, predict_pha
+from src.model_service import (
+    ModelLoadError,
+    load_model,
+    positive_class_probability,
+    predict_pha,
+    validate_model_feature_configuration,
+)
 from src.scientific_copy import GLOBAL_SCIENTIFIC_DISCLAIMER, NON_PHA_CLASSIFICATION
 
 
@@ -39,6 +45,17 @@ class FeatureAndMetadataTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "do not match"):
             validate_metadata(metadata, list(reversed(feature_columns)))
 
+    def test_exported_model_matches_saved_feature_configuration(self) -> None:
+        feature_columns = load_feature_columns()
+        model = load_model(feature_columns=feature_columns)
+
+        self.assertEqual(list(model.feature_names_in_), feature_columns)
+        with self.assertRaisesRegex(ModelLoadError, "do not match"):
+            validate_model_feature_configuration(
+                model,
+                list(reversed(feature_columns)),
+            )
+
 
 class DatasetTests(unittest.TestCase):
     def test_dataset_load_and_validation(self) -> None:
@@ -63,29 +80,65 @@ class PredictionTests(unittest.TestCase):
         threshold = metadata["classification_threshold"]
 
         class FakeClassifier:
-            classes_ = [0, 1]
+            def __init__(self, classes) -> None:
+                self.classes_ = classes
 
         class FakePipeline:
-            named_steps = {"classifier": FakeClassifier()}
-
-            def __init__(self, positive_score: float) -> None:
+            def __init__(self, positive_score: float, classes=(0, 1)) -> None:
                 self.positive_score = positive_score
+                self.named_steps = {"classifier": FakeClassifier(classes)}
                 self.received_columns = None
 
             def predict_proba(self, frame):
                 self.received_columns = list(frame.columns)
+                if self.named_steps["classifier"].classes_ == [1, 0]:
+                    return [[self.positive_score, 1 - self.positive_score]]
                 return [[1 - self.positive_score, self.positive_score]]
 
-        values = {feature: 1.0 for feature in feature_columns}
+        values = {feature: 1.0 for feature in reversed(feature_columns)}
         positive_model = FakePipeline(threshold)
         result = predict_pha(positive_model, values, feature_columns, threshold)
         self.assertTrue(result.is_pha)
+        self.assertEqual(result.classification, "PHA classification")
         self.assertEqual(positive_model.received_columns, feature_columns)
 
         negative_model = FakePipeline(threshold - 0.000001)
         result = predict_pha(negative_model, values, feature_columns, threshold)
         self.assertFalse(result.is_pha)
         self.assertEqual(result.classification, NON_PHA_CLASSIFICATION)
+
+        reversed_classes_model = FakePipeline(threshold, classes=[1, 0])
+        result = predict_pha(
+            reversed_classes_model,
+            values,
+            feature_columns,
+            threshold,
+        )
+        self.assertTrue(result.is_pha)
+        self.assertEqual(result.classification, "PHA classification")
+        self.assertEqual(reversed_classes_model.received_columns, feature_columns)
+
+    def test_prediction_errors_are_reported_as_model_errors(self) -> None:
+        feature_columns = load_feature_columns()
+        threshold = load_metadata(feature_columns)["classification_threshold"]
+
+        class FakeClassifier:
+            classes_ = [0, 1]
+
+        class FailingPipeline:
+            named_steps = {"classifier": FakeClassifier()}
+
+            def predict_proba(self, frame):
+                raise RuntimeError("inference failed")
+
+        values = {feature: 1.0 for feature in feature_columns}
+        with self.assertRaisesRegex(ModelLoadError, "Model inference failed"):
+            predict_pha(
+                FailingPipeline(),
+                values,
+                feature_columns,
+                threshold,
+            )
 
 
 class EvaluationAndTerminologyTests(unittest.TestCase):
@@ -112,8 +165,11 @@ class EvaluationAndTerminologyTests(unittest.TestCase):
 
     def test_disclaimer_distinguishes_classifier_label_from_real_world_risk(self) -> None:
         self.assertIn("PHA", GLOBAL_SCIENTIFIC_DISCLAIMER)
-        self.assertIn("not a collision probability", GLOBAL_SCIENTIFIC_DISCLAIMER)
-        self.assertIn("actual impact risk", GLOBAL_SCIENTIFIC_DISCLAIMER)
+        self.assertIn("simplified NASA", GLOBAL_SCIENTIFIC_DISCLAIMER)
+        self.assertIn("physical probability of an Earth impact", GLOBAL_SCIENTIFIC_DISCLAIMER)
+        self.assertIn("collision course", GLOBAL_SCIENTIFIC_DISCLAIMER)
+        self.assertIn("impact is imminent", GLOBAL_SCIENTIFIC_DISCLAIMER)
+        self.assertIn("does not guarantee it is harmless or safe", GLOBAL_SCIENTIFIC_DISCLAIMER)
         self.assertIn("not an official NASA assessment", GLOBAL_SCIENTIFIC_DISCLAIMER)
         self.assertIn("Non-PHA", NON_PHA_CLASSIFICATION)
 

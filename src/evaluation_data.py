@@ -5,7 +5,7 @@ from typing import Any
 
 import streamlit as st
 
-from src.config import EVALUATION_RESULTS_PATH
+from src.config import EVALUATION_RESULTS_PATH, resolve_project_path
 
 
 class EvaluationDataError(ValueError):
@@ -25,7 +25,7 @@ def _read_evaluation_cached(path_text: str, modified_ns: int, file_size: int) ->
 
 
 def load_evaluation_results(path: Path = EVALUATION_RESULTS_PATH) -> dict[str, Any]:
-    resolved_path = path.resolve()
+    resolved_path = resolve_project_path(path)
     try:
         file_stat = resolved_path.stat()
     except OSError as exc:

@@ -5,7 +5,7 @@ from typing import Any
 
 import streamlit as st
 
-from src.config import FEATURE_COLUMNS_PATH, METADATA_PATH
+from src.config import FEATURE_COLUMNS_PATH, METADATA_PATH, resolve_project_path
 
 
 class MetadataError(ValueError):
@@ -23,7 +23,7 @@ def _read_json_cached(path_text: str, modified_ns: int, file_size: int) -> Any:
 
 
 def _read_json(path: Path) -> Any:
-    resolved_path = path.resolve()
+    resolved_path = resolve_project_path(path)
     try:
         file_stat = resolved_path.stat()
     except OSError as exc:

@@ -24,22 +24,80 @@ LOGGER = logging.getLogger(__name__)
 
 
 def render_mission_control() -> None:
-    st.caption("Local research interface for the supplied asteroid observation dataset.")
-    render_scientific_disclaimer()
-
     summary = summarize_dataset(
         dataset,
         target_column=metadata["target"],
         asteroid_id_column="asteroid_id",
         date_column="close_approach_date",
     )
+
+    intro, action = st.columns([2, 1], vertical_alignment="center")
+    with intro:
+        st.markdown(
+            "A local research interface for exploring the supplied asteroid "
+            "observations and the exported PHA-label classifier."
+        )
+    with action:
+        if st.button(
+            "Open Threat Simulator",
+            type="primary",
+            icon=":material/science:",
+            width="stretch",
+            help="Enter observed asteroid features and run the saved classifier.",
+        ):
+            st.switch_page("pages/1_Threat_Simulator.py")
+
+    render_scientific_disclaimer()
+
+    st.subheader("Verified evaluation snapshot")
+    st.caption(
+        "Held-out test-set metrics from model_metadata.json. "
+        "The threshold-dependent metrics use the saved classification threshold."
+    )
+    test_metrics = metadata["test_metrics"]
     render_metrics(
         {
-            "Observations": f"{summary.observations:,}",
+            "Precision (test)": f"{test_metrics['precision']:.3f}",
+            "Recall (test)": f"{test_metrics['recall']:.3f}",
+            "F1 score (test)": f"{test_metrics['f1_score']:.3f}",
+            "Balanced accuracy (test)": f"{test_metrics['balanced_accuracy']:.3f}",
+        }
+    )
+
+    random_forest_cv = next(
+        model
+        for model in evaluation_results["cross_validation_comparison"]["models"]
+        if model["name"] == "Random Forest"
+    )
+    f1_cv = random_forest_cv["metrics"]["f1"]
+    st.caption(
+        "Training-partition five-fold StratifiedGroupKFold "
+        f"Random Forest F1: {f1_cv['mean']:.4f} ± {f1_cv['std']:.4f} "
+        "(mean ± standard deviation across folds)."
+    )
+
+    st.subheader("Mission status")
+    render_metrics(
+        {
+            "Dataset observations": f"{summary.observations:,}",
             "Unique asteroids": f"{summary.unique_asteroids:,}",
         }
     )
-    st.info("Project assets passed startup validation.")
+    render_metrics(
+        {
+            "PHA-labelled observations": f"{summary.pha_observations:,}",
+            "Non-PHA-labelled observations": f"{summary.non_pha_observations:,}",
+        }
+    )
+    st.caption(
+        f"Static dataset coverage: {summary.start_date} to {summary.end_date} · "
+        f"Model: {metadata['model_name']} · "
+        f"Saved threshold: {metadata['classification_threshold']:.8f}"
+    )
+    st.info(
+        "The exported model, metadata, feature configuration, evaluation summary, "
+        "and dataset passed startup validation. No live NASA service is connected."
+    )
 
 
 st.set_page_config(page_title=APPLICATION_TITLE, page_icon=":material/public:")
@@ -52,8 +110,8 @@ try:
         feature_columns=feature_columns,
         metadata=metadata,
     )
-    load_model(MODEL_PATH)
-    load_evaluation_results(EVALUATION_RESULTS_PATH)
+    load_model(MODEL_PATH, feature_columns=feature_columns)
+    evaluation_results = load_evaluation_results(EVALUATION_RESULTS_PATH)
 except (DataLoadError, EvaluationDataError, MetadataError, ModelLoadError) as exc:
     LOGGER.exception("Application startup validation failed.")
     render_startup_error(str(exc))
@@ -72,7 +130,7 @@ page = st.navigation(
             "pages/1_Threat_Simulator.py",
             title="Threat Simulator",
             icon=":material/science:",
-            help="Explore the model-input section. Prediction controls are planned for a later cycle.",
+            help="Classify entered asteroid features using the saved model and threshold.",
         ),
         st.Page(
             "pages/2_Model_Observatory.py",
