@@ -432,6 +432,12 @@ class EvaluationAndTerminologyTests(unittest.TestCase):
             "About the Mission",
         ):
             self.assertIn(f'title="{page_title}"', app_source)
+        for route in (
+            "threat-simulator",
+            "model-observatory",
+            "about-the-mission",
+        ):
+            self.assertIn(f'url_path="{route}"', app_source)
 
     def test_disclaimer_distinguishes_classifier_label_from_real_world_risk(self) -> None:
         self.assertIn("PHA", GLOBAL_SCIENTIFIC_DISCLAIMER)

@@ -108,7 +108,11 @@ def render_mission_control() -> None:
     )
 
 
-st.set_page_config(page_title=APPLICATION_TITLE, page_icon=":material/public:")
+st.set_page_config(
+    page_title=APPLICATION_TITLE,
+    page_icon=":material/public:",
+    layout="wide",
+)
 apply_theme()
 
 try:
@@ -139,18 +143,21 @@ page = st.navigation(
             title="Threat Simulator",
             icon=":material/science:",
             help="Classify entered asteroid features using the saved model and threshold.",
+            url_path="threat-simulator",
         ),
         st.Page(
             "pages/2_Model_Observatory.py",
             title="Model Observatory",
             icon=":material/monitoring:",
             help="Explore verified test metrics, threshold trade-offs, and feature importance.",
+            url_path="model-observatory",
         ),
         st.Page(
             "pages/3_About_the_Mission.py",
             title="About the Mission",
             icon=":material/info:",
             help="Review data provenance, methodology, reproducibility, and limitations.",
+            url_path="about-the-mission",
         ),
     ],
     position="top",

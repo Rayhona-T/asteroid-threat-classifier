@@ -5,14 +5,15 @@ import type {
   FrontendRendererArgs,
   FrontendState,
 } from "@streamlit/component-v2-lib";
+import {
+  applyVisualParameters,
+  setSceneParameterTarget,
+  transitionVisualParameters,
+  visualScales,
+  type SceneParameterInstance,
+  type VisualParameters,
+} from "./scene_parameters";
 import "./style.css";
-
-type VisualParameters = {
-  diameter: number;
-  velocity: number;
-  brightness: number;
-  distance: number;
-};
 
 type ReadoutValues = {
   diameter?: string;
@@ -27,23 +28,15 @@ type SceneData = {
   readout_values?: ReadoutValues;
 };
 
-type SceneInstance = {
+type SceneInstance = SceneParameterInstance & {
   animationFrame: number | null;
-  asteroid: THREE.Mesh;
-  asteroidMaterial: THREE.MeshStandardMaterial;
   camera: THREE.PerspectiveCamera;
   cleanup: () => void;
-  current: VisualParameters;
   disposed: boolean;
-  earth: THREE.Group;
-  isNarrow: boolean;
   observer: ResizeObserver | null;
   reducedMotion: MediaQueryList;
-  root: HTMLElement;
   scene: THREE.Scene;
   renderer: THREE.WebGLRenderer;
-  target: VisualParameters;
-  debris: THREE.Points;
 };
 
 type FallbackInstance = {
@@ -393,15 +386,6 @@ function updateReadout(
   panel.hidden = false;
 }
 
-function visualScales(parameters: VisualParameters) {
-  return {
-    diameter: 0.78 + parameters.diameter * 0.44,
-    movement: 0.6 + parameters.velocity * 1.2,
-    trail: 0.2 + parameters.velocity * 0.68,
-    brightness: 0.78 + parameters.brightness * 0.48,
-  };
-}
-
 function recordVisualState(
   root: HTMLElement,
   parameters: VisualParameters,
@@ -433,30 +417,6 @@ function applyFallback(root: HTMLElement, parameters: VisualParameters): void {
   recordVisualState(root, parameters, parameters.distance);
 }
 
-function applyVisualParameters(instance: SceneInstance): void {
-  const scales = visualScales(instance.current);
-  const separation = instance.isNarrow
-    ? 1.75 + instance.current.distance * 1.1
-    : 2.45 + instance.current.distance * 1.6;
-
-  instance.asteroid.scale.setScalar(
-    (instance.isNarrow ? 0.84 : 1) * scales.diameter,
-  );
-  instance.asteroid.position.x = instance.earth.position.x - separation;
-  instance.debris.position.copy(instance.asteroid.position);
-  instance.debris.scale.set(
-    0.65 + instance.current.velocity * 0.95,
-    0.75 + instance.current.velocity * 0.3,
-    1,
-  );
-  if (instance.debris.material instanceof THREE.PointsMaterial) {
-    instance.debris.material.opacity = scales.trail;
-    instance.debris.material.size = 0.04 + instance.current.velocity * 0.045;
-  }
-  instance.asteroidMaterial.color.setScalar(scales.brightness);
-  recordVisualState(instance.root, instance.current, separation);
-}
-
 function startAnimation(instance: SceneInstance): void {
   instance.root.dataset.animationMode = "animated";
   let previousTime = 0;
@@ -475,19 +435,12 @@ function startAnimation(instance: SceneInstance): void {
     if (time - previousTime < 32) return;
     const delta = Math.min((time - previousTime) / 1000, 0.08);
     previousTime = time;
-    const transition = 1 - Math.exp(-delta * 4.2);
-    for (const key of Object.keys(instance.current) as Array<
-      keyof VisualParameters
-    >) {
-      instance.current[key] +=
-        (instance.target[key] - instance.current[key]) * transition;
-    }
-
-    applyVisualParameters(instance);
-    instance.asteroid.rotation.y +=
-      delta * (0.025 + instance.current.velocity * 0.085);
+    transitionVisualParameters(instance, delta);
+    instance.asteroid.rotation.y += delta * instance.asteroid.userData.rotationRate;
     instance.asteroid.rotation.x += delta * 0.018;
-    instance.asteroid.position.y = Math.sin(time * 0.00028) * 0.055;
+    instance.asteroid.position.y =
+      Math.sin(time * 0.0002 * instance.asteroid.userData.movementRate) *
+      (0.03 + instance.current.velocity * 0.025);
     instance.debris.position.y = instance.asteroid.position.y;
     instance.renderer.render(instance.scene, instance.camera);
   };
@@ -524,7 +477,9 @@ const AsteroidScene: FrontendRenderer<FrontendState, SceneData> = ({
 
   const previous = instances.get(parentElement);
   if (previous) {
-    if (data?.visualization_parameters) previous.target = parameters;
+    if (data?.visualization_parameters) {
+      setSceneParameterTarget(previous, parameters);
+    }
     if (previous.reducedMotion.matches) {
       previous.current = { ...previous.target };
       applyVisualParameters(previous);

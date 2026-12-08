@@ -11321,23 +11321,48 @@ function Qs(e, t, n = /* @__PURE__ */ new Map()) {
 	let s = r ? new e.constructor(o, e.itemSize, e.offset, e.normalized) : o;
 	return s.name = e.name, r || (s.gpuType = e.gpuType), s;
 }
+// src/scene_parameters.ts
+function $s(e) {
+	return {
+		diameter: .64 + e.diameter * .74,
+		movement: .6 + e.velocity * 1.2,
+		trail: .22 + e.velocity * .63,
+		brightness: .72 + e.brightness * .56
+	};
+}
+function ec(e, t) {
+	e.target = { ...t };
+}
+function tc(e) {
+	let t = $s(e.current), n = e.isNarrow ? 1.75 + e.current.distance * 1.1 : 2.45 + e.current.distance * 1.6, r = .025 + e.current.velocity * .11, i = .65 + e.current.velocity * 1.35;
+	e.asteroid.scale.setScalar((e.isNarrow ? .84 : 1) * t.diameter);
+	let a = e.isNarrow ? .25 : 0;
+	e.asteroid.position.x = e.earth.position.x - n + a, e.debris.position.copy(e.asteroid.position), e.debris.scale.set(.55 + e.current.velocity * 1.05, .75 + e.current.velocity * .3, 1), e.debris.material instanceof sr && (e.debris.material.opacity = t.trail, e.debris.material.size = .035 + e.current.velocity * .055), e.asteroidMaterial.color.setScalar(t.brightness), e.asteroidMaterial.emissiveIntensity = .22 + e.current.brightness * .22, e.asteroid.userData.rotationRate = r, e.asteroid.userData.movementRate = i;
+	let { dataset: o } = e.root;
+	o.visualDiameterScale = t.diameter.toFixed(3), o.visualMovementSpeed = t.movement.toFixed(3), o.visualTrailIntensity = t.trail.toFixed(3), o.visualBrightnessScale = t.brightness.toFixed(3), o.visualSeparation = n.toFixed(3), o.asteroidScale = e.asteroid.scale.x.toFixed(3), o.asteroidPositionX = e.asteroid.position.x.toFixed(3), o.asteroidBrightness = e.asteroidMaterial.color.r.toFixed(3), o.asteroidEmissiveIntensity = e.asteroidMaterial.emissiveIntensity.toFixed(3), o.asteroidRotationRate = r.toFixed(3), o.asteroidMovementRate = i.toFixed(3), e.debris.material instanceof sr && (o.trailOpacity = e.debris.material.opacity.toFixed(3), o.trailSize = e.debris.material.size.toFixed(3));
+}
+function nc(e, t) {
+	let n = 1 - Math.exp(-t * 4.2);
+	for (let t of Object.keys(e.current)) e.current[t] += (e.target[t] - e.current[t]) * n;
+	tc(e);
+}
 // src/index.ts
-var $s = /* @__PURE__ */ new WeakMap(), ec = /* @__PURE__ */ new WeakMap(), tc = Math.PI * 2, nc = {
+var rc = /* @__PURE__ */ new WeakMap(), ic = /* @__PURE__ */ new WeakMap(), ac = Math.PI * 2, oc = {
 	diameter: .5,
 	velocity: .5,
 	brightness: .5,
 	distance: .5
-}, rc = 1;
-function ic(e) {
+}, sc = 1;
+function cc(e) {
 	let t = e >>> 0;
 	return () => (t = t * 1664525 + 0x3c6ef35f >>> 0, t / 4294967296);
 }
-function ac(t, n = !1) {
+function lc(t, n = !1) {
 	let r = 1024, i = document.createElement("canvas");
 	i.width = r, i.height = 512;
 	let a = i.getContext("2d");
 	if (!a) throw Error("Canvas 2D context is unavailable.");
-	let o = ic(t), s = a.createImageData(r, 512);
+	let o = cc(t), s = a.createImageData(r, 512);
 	for (let e = 0; e < 512; e += 1) for (let t = 0; t < r; t += 1) {
 		let i = (e * r + t) * 4, a = o(), c = Math.sin(t * .021 + Math.sin(e * .017)) * .5 + Math.sin(e * .043 + t * .008) * .25;
 		if (n) s.data[i] = 4, s.data[i + 1] = 2, s.data[i + 2] = 2;
@@ -11351,14 +11376,14 @@ function ac(t, n = !1) {
 	let c = n ? 28 : 115;
 	for (let e = 0; e < c; e += 1) {
 		let e = o() * r, t = o() * 512, i = n ? 8 + o() * 22 : 5 + o() * 28, s = a.createRadialGradient(e - i * .22, t - i * .25, i * .05, e, t, i);
-		n ? (s.addColorStop(0, "rgba(255, 104, 35, 0.8)"), s.addColorStop(.42, "rgba(199, 48, 21, 0.45)"), s.addColorStop(1, "rgba(45, 9, 8, 0)")) : (s.addColorStop(0, "rgba(13, 14, 17, 0.8)"), s.addColorStop(.64, "rgba(30, 29, 29, 0.25)"), s.addColorStop(.82, "rgba(174, 143, 111, 0.22)"), s.addColorStop(1, "rgba(18, 19, 21, 0)")), a.fillStyle = s, a.beginPath(), a.arc(e, t, i, 0, tc), a.fill();
+		n ? (s.addColorStop(0, "rgba(255, 104, 35, 0.8)"), s.addColorStop(.42, "rgba(199, 48, 21, 0.45)"), s.addColorStop(1, "rgba(45, 9, 8, 0)")) : (s.addColorStop(0, "rgba(13, 14, 17, 0.8)"), s.addColorStop(.64, "rgba(30, 29, 29, 0.25)"), s.addColorStop(.82, "rgba(174, 143, 111, 0.22)"), s.addColorStop(1, "rgba(18, 19, 21, 0)")), a.fillStyle = s, a.beginPath(), a.arc(e, t, i, 0, ac), a.fill();
 	}
 	let l = new hr(i);
 	return l.colorSpace = O, l.wrapS = e, l.anisotropy = 4, l;
 }
-function oc() {
-	let e = Zs(new xr(1.25, 5)), t = e.attributes.position, n = ic(42), r = Array.from({ length: 34 }, () => {
-		let e = n() * 2 - 1, t = n() * tc, r = Math.sqrt(1 - e * e);
+function uc() {
+	let e = Zs(new xr(1.25, 5)), t = e.attributes.position, n = cc(42), r = Array.from({ length: 34 }, () => {
+		let e = n() * 2 - 1, t = n() * ac, r = Math.sqrt(1 - e * e);
 		return {
 			direction: new U(r * Math.cos(t), r * Math.sin(t), e),
 			radius: .075 + n() * .14,
@@ -11380,12 +11405,12 @@ function oc() {
 	}
 	return e.computeVertexNormals(), e;
 }
-function sc() {
+function dc() {
 	let e = 1024, t = document.createElement("canvas");
 	t.width = e, t.height = 512;
 	let n = t.getContext("2d");
 	if (!n) throw Error("Canvas 2D context is unavailable.");
-	let r = ic(2025), i = n.createLinearGradient(0, 0, 0, 512);
+	let r = cc(2025), i = n.createLinearGradient(0, 0, 0, 512);
 	i.addColorStop(0, "#102e58"), i.addColorStop(.5, "#145182"), i.addColorStop(1, "#07182f"), n.fillStyle = i, n.fillRect(0, 0, e, 512);
 	for (let [e, t, i, a] of [
 		[
@@ -11433,7 +11458,7 @@ function sc() {
 	]) {
 		n.beginPath();
 		for (let o = 0; o <= 64; o += 1) {
-			let s = o / 64 * tc, c = .83 + r() * .3, l = e + Math.cos(s) * i * c, u = t + Math.sin(s) * a * c;
+			let s = o / 64 * ac, c = .83 + r() * .3, l = e + Math.cos(s) * i * c, u = t + Math.sin(s) * a * c;
 			o === 0 ? n.moveTo(l, u) : n.lineTo(l, u);
 		}
 		n.closePath(), n.fillStyle = r() > .5 ? "#557a56" : "#7c7655", n.fill();
@@ -11447,8 +11472,8 @@ function sc() {
 	let a = new hr(t);
 	return a.colorSpace = O, a.anisotropy = 4, a;
 }
-function cc() {
-	let e = ic(91), t = /* @__PURE__ */ new Float32Array(4500), n = /* @__PURE__ */ new Float32Array(1500), r = /* @__PURE__ */ new Float32Array(4500);
+function fc() {
+	let e = cc(91), t = /* @__PURE__ */ new Float32Array(4500), n = /* @__PURE__ */ new Float32Array(1500), r = /* @__PURE__ */ new Float32Array(4500);
 	for (let i = 0; i < 1500; i += 1) {
 		t[i * 3] = (e() - .5) * 25, t[i * 3 + 1] = (e() - .5) * 14, t[i * 3 + 2] = -7 - e() * 18, n[i] = .32 + e() * .72;
 		let a = .42 + e() * .58;
@@ -11464,7 +11489,7 @@ function cc() {
 		blending: 2
 	}));
 }
-function lc() {
+function pc() {
 	return new Mr({
 		vertexShader: "\n      varying vec3 vNormal;\n      varying vec3 vViewPosition;\n      void main() {\n        vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);\n        vNormal = normalize(normalMatrix * normal);\n        vViewPosition = -viewPosition.xyz;\n        gl_Position = projectionMatrix * viewPosition;\n      }\n    ",
 		fragmentShader: "\n      varying vec3 vNormal;\n      varying vec3 vViewPosition;\n      void main() {\n        float rim = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 3.2);\n        gl_FragColor = vec4(0.18, 0.55, 1.0, rim * 0.62);\n      }\n    ",
@@ -11474,8 +11499,8 @@ function lc() {
 		depthWrite: !1
 	});
 }
-function uc() {
-	let e = ic(12), t = /* @__PURE__ */ new Float32Array(375);
+function mc() {
+	let e = cc(12), t = /* @__PURE__ */ new Float32Array(375);
 	for (let n = 0; n < 125; n += 1) {
 		let r = e();
 		t[n * 3] = -1.5 - r * 3.3, t[n * 3 + 1] = (e() - .5) * (.18 + r * .5), t[n * 3 + 2] = (e() - .5) * 1.1;
@@ -11489,19 +11514,19 @@ function uc() {
 		depthWrite: !1
 	}));
 }
-function dc(e, t) {
+function hc(e, t) {
 	return typeof e != "number" || !Number.isFinite(e) ? t : Me.clamp(e, 0, 1);
 }
-function fc(e) {
+function gc(e) {
 	let t = e?.visualization_parameters;
 	return {
-		diameter: dc(t?.diameter, nc.diameter),
-		velocity: dc(t?.velocity, nc.velocity),
-		brightness: dc(t?.brightness, nc.brightness),
-		distance: dc(t?.distance, nc.distance)
+		diameter: hc(t?.diameter, oc.diameter),
+		velocity: hc(t?.velocity, oc.velocity),
+		brightness: hc(t?.brightness, oc.brightness),
+		distance: hc(t?.distance, oc.distance)
 	};
 }
-function pc(e, t) {
+function _c(e, t) {
 	let n = e.querySelector(".scene-readout");
 	if (n && t) {
 		for (let e of [
@@ -11516,62 +11541,47 @@ function pc(e, t) {
 		n.hidden = !1;
 	}
 }
-function mc(e) {
-	return {
-		diameter: .78 + e.diameter * .44,
-		movement: .6 + e.velocity * 1.2,
-		trail: .2 + e.velocity * .68,
-		brightness: .78 + e.brightness * .48
-	};
-}
-function hc(e, t, n) {
-	let r = mc(t);
+function vc(e, t, n) {
+	let r = $s(t);
 	e.dataset.visualDiameterScale = r.diameter.toFixed(3), e.dataset.visualMovementSpeed = r.movement.toFixed(3), e.dataset.visualTrailIntensity = r.trail.toFixed(3), e.dataset.visualBrightnessScale = r.brightness.toFixed(3), e.dataset.visualSeparation = n.toFixed(3);
 }
-function gc(e, t) {
-	let n = mc(t);
+function yc(e, t) {
+	let n = $s(t);
 	e.style.setProperty("--asteroid-scale", n.diameter.toFixed(3)), e.style.setProperty("--asteroid-brightness", n.brightness.toFixed(3)), e.style.setProperty("--trail-intensity", n.trail.toFixed(3)), e.style.setProperty("--trail-length", (.65 + t.velocity * 1.05).toFixed(3)), e.style.setProperty("--movement-duration", `${(6 / n.movement).toFixed(2)}s`);
 	let r = e.querySelector(".fallback-asteroid");
-	r && (r.style.left = `${42 - t.distance * 24}%`), hc(e, t, t.distance);
+	r && (r.style.left = `${42 - t.distance * 24}%`), vc(e, t, t.distance);
 }
-function _c(e) {
-	let t = mc(e.current), n = e.isNarrow ? 1.75 + e.current.distance * 1.1 : 2.45 + e.current.distance * 1.6;
-	e.asteroid.scale.setScalar((e.isNarrow ? .84 : 1) * t.diameter), e.asteroid.position.x = e.earth.position.x - n, e.debris.position.copy(e.asteroid.position), e.debris.scale.set(.65 + e.current.velocity * .95, .75 + e.current.velocity * .3, 1), e.debris.material instanceof sr && (e.debris.material.opacity = t.trail, e.debris.material.size = .04 + e.current.velocity * .045), e.asteroidMaterial.color.setScalar(t.brightness), hc(e.root, e.current, n);
-}
-function vc(e) {
+function bc(e) {
 	e.root.dataset.animationMode = "animated";
 	let t = 0, n = (r) => {
 		if (e.disposed) return;
 		if (e.reducedMotion.matches) {
-			e.animationFrame = null, e.root.dataset.animationMode = "reduced-motion", e.current = { ...e.target }, _c(e), e.renderer.render(e.scene, e.camera);
+			e.animationFrame = null, e.root.dataset.animationMode = "reduced-motion", e.current = { ...e.target }, tc(e), e.renderer.render(e.scene, e.camera);
 			return;
 		}
 		if (e.animationFrame = requestAnimationFrame(n), r - t < 32) return;
 		let i = Math.min((r - t) / 1e3, .08);
-		t = r;
-		let a = 1 - Math.exp(-i * 4.2);
-		for (let t of Object.keys(e.current)) e.current[t] += (e.target[t] - e.current[t]) * a;
-		_c(e), e.asteroid.rotation.y += i * (.025 + e.current.velocity * .085), e.asteroid.rotation.x += i * .018, e.asteroid.position.y = Math.sin(r * 28e-5) * .055, e.debris.position.y = e.asteroid.position.y, e.renderer.render(e.scene, e.camera);
+		t = r, nc(e, i), e.asteroid.rotation.y += i * e.asteroid.userData.rotationRate, e.asteroid.rotation.x += i * .018, e.asteroid.position.y = Math.sin(r * 2e-4 * e.asteroid.userData.movementRate) * (.03 + e.current.velocity * .025), e.debris.position.y = e.asteroid.position.y, e.renderer.render(e.scene, e.camera);
 	};
 	e.animationFrame = requestAnimationFrame(n);
 }
-function yc(e) {
+function xc(e) {
 	e.classList.add("asteroid-scene--fallback");
 	let t = e.querySelector(".scene-fallback");
 	t && (t.hidden = !1);
 }
-var bc = ({ data: e, parentElement: t }) => {
+var Sc = ({ data: e, parentElement: t }) => {
 	let n = t.querySelector(".asteroid-scene-shell");
 	if (!n) throw Error("Asteroid scene container was not found.");
 	typeof e?.component_height == "number" && Number.isFinite(e.component_height) && e.component_height > 0 && (n.style.height = `${e.component_height}px`);
 	let r = t.querySelector(".asteroid-scene");
 	if (!r) throw Error("Asteroid scene root was not found.");
-	let i = fc(e);
-	pc(t, e?.readout_values);
-	let a = $s.get(t);
-	if (a) return e?.visualization_parameters && (a.target = i), a.reducedMotion.matches && (a.current = { ...a.target }, _c(a), a.renderer.render(a.scene, a.camera)), a.cleanup;
-	let o = ec.get(t);
-	if (o) return e?.visualization_parameters && gc(r, i), o.cleanup;
+	let i = gc(e);
+	_c(t, e?.readout_values);
+	let a = rc.get(t);
+	if (a) return e?.visualization_parameters && ec(a, i), a.reducedMotion.matches && (a.current = { ...a.target }, tc(a), a.renderer.render(a.scene, a.camera)), a.cleanup;
+	let o = ic.get(t);
+	if (o) return e?.visualization_parameters && yc(r, i), o.cleanup;
 	let s;
 	try {
 		s = new Xs({
@@ -11580,17 +11590,17 @@ var bc = ({ data: e, parentElement: t }) => {
 			powerPreference: "low-power"
 		});
 	} catch {
-		yc(r), e?.visualization_parameters && gc(r, i);
+		xc(r), e?.visualization_parameters && yc(r, i);
 		let n = { cleanup: () => {
-			ec.delete(t), r.classList.remove("asteroid-scene--fallback"), r.style.removeProperty("--asteroid-scale"), r.style.removeProperty("--asteroid-brightness"), r.style.removeProperty("--trail-intensity"), r.style.removeProperty("--trail-length"), r.style.removeProperty("--movement-duration");
+			ic.delete(t), r.classList.remove("asteroid-scene--fallback"), r.style.removeProperty("--asteroid-scale"), r.style.removeProperty("--asteroid-brightness"), r.style.removeProperty("--trail-intensity"), r.style.removeProperty("--trail-length"), r.style.removeProperty("--movement-duration");
 		} };
-		return ec.set(t, n), n.cleanup;
+		return ic.set(t, n), n.cleanup;
 	}
 	s.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)), s.setClearColor(198417, 1), s.outputColorSpace = O, s.toneMapping = 4, s.toneMappingExposure = 1.08, s.shadowMap.enabled = !0, s.shadowMap.type = 2, s.domElement.setAttribute("aria-hidden", "true"), s.domElement.tabIndex = -1, r.appendChild(s.domElement);
 	let c = new Mt();
 	c.background = new Z(198417);
 	let l = new gi(39, 1, .1, 80);
-	l.position.set(0, 0, 8.2), c.add(cc()), c.add(new ii(8560064, 1511437, 1.2));
+	l.position.set(0, 0, 8.2), c.add(fc()), c.add(new ii(8560064, 1511437, 1.2));
 	let u = new xi(0xffdfbd, 3.4);
 	u.position.set(-4, 5, 6), u.castShadow = !0, u.shadow.mapSize.set(512, 512), c.add(u);
 	let d = new vi(0xff541d, 11, 9);
@@ -11598,29 +11608,29 @@ var bc = ({ data: e, parentElement: t }) => {
 	let f = new vi(5409745, 2.4, 12);
 	f.position.set(4, 1.2, 2.5), c.add(f);
 	let p = new Pr({
-		map: ac(37),
-		bumpMap: ac(48),
+		map: lc(37),
+		bumpMap: lc(48),
 		bumpScale: .06,
 		roughness: .96,
 		metalness: .04,
 		emissive: new Z(8659983),
-		emissiveMap: ac(74, !0),
+		emissiveMap: lc(74, !0),
 		emissiveIntensity: .46
-	}), m = new Zn(oc(), p);
+	}), m = new Zn(uc(), p);
 	m.position.set(-1.12, 0, 0), m.rotation.set(.28, .2, -.12), m.castShadow = !0, c.add(m);
-	let h = uc();
+	let h = mc();
 	h.position.copy(m.position), c.add(h);
 	let g = new wt();
 	g.position.set(2.42, -.22, -4.1);
 	let _ = new Zn(new Cr(1.78, 64, 48), new Pr({
-		map: sc(),
+		map: dc(),
 		roughness: .9,
 		metalness: 0
 	}));
 	_.castShadow = !0, _.receiveShadow = !0, _.rotation.y = -.5, g.add(_);
-	let v = new Zn(new Cr(1.9, 64, 48), lc());
+	let v = new Zn(new Cr(1.9, 64, 48), pc());
 	g.add(v), c.add(g);
-	let y = window.matchMedia("(prefers-reduced-motion: reduce)"), b = e?.visualization_parameters ? i : nc, x = {
+	let y = window.matchMedia("(prefers-reduced-motion: reduce)"), b = e?.visualization_parameters ? i : oc, x = {
 		animationFrame: null,
 		asteroid: m,
 		asteroidMaterial: p,
@@ -11638,16 +11648,16 @@ var bc = ({ data: e, parentElement: t }) => {
 		target: { ...b },
 		debris: h
 	};
-	$s.set(t, x), r.dataset.sceneInstanceId = String(rc), rc += 1;
+	rc.set(t, x), r.dataset.sceneInstanceId = String(sc), sc += 1;
 	let S = () => {
 		let e = r.getBoundingClientRect(), t = Math.max(e.width, 1), n = Math.max(e.height, 1);
-		x.isNarrow = t < 620, l.aspect = t / n, l.position.z = x.isNarrow ? 8.7 : 8.2, l.updateProjectionMatrix(), g.position.set(x.isNarrow ? 1.12 : 2.42, x.isNarrow ? -.52 : -.22, -4.1), g.scale.setScalar(x.isNarrow ? .74 : 1), s.setSize(t, n, !1), _c(x), y.matches && s.render(c, l);
+		x.isNarrow = t < 620, l.aspect = t / n, l.position.z = x.isNarrow ? 8.7 : 8.2, l.updateProjectionMatrix(), g.position.set(x.isNarrow ? 1.12 : 2.42, x.isNarrow ? -.52 : -.22, -4.1), g.scale.setScalar(x.isNarrow ? .74 : 1), s.setSize(t, n, !1), tc(x), y.matches && s.render(c, l);
 	};
 	x.observer = new ResizeObserver(S), x.observer.observe(r), S();
 	let C = () => {
-		x.animationFrame !== null && (cancelAnimationFrame(x.animationFrame), x.animationFrame = null), y.matches ? (x.root.dataset.animationMode = "reduced-motion", x.current = { ...x.target }, _c(x), s.render(c, l)) : vc(x);
+		x.animationFrame !== null && (cancelAnimationFrame(x.animationFrame), x.animationFrame = null), y.matches ? (x.root.dataset.animationMode = "reduced-motion", x.current = { ...x.target }, tc(x), s.render(c, l)) : bc(x);
 	};
-	y.addEventListener("change", C), y.matches ? (r.dataset.animationMode = "reduced-motion", s.render(c, l)) : vc(x);
+	y.addEventListener("change", C), y.matches ? (r.dataset.animationMode = "reduced-motion", s.render(c, l)) : bc(x);
 	let w = () => {
 		x.disposed = !0, x.animationFrame !== null && cancelAnimationFrame(x.animationFrame), x.observer?.disconnect(), y.removeEventListener("change", C), c.traverse((e) => {
 			if (e instanceof Zn || e instanceof fr) {
@@ -11658,8 +11668,8 @@ var bc = ({ data: e, parentElement: t }) => {
 					e.dispose();
 				}
 			}
-		}), s.renderLists.dispose(), s.dispose(), s.forceContextLoss(), s.domElement.remove(), r.removeAttribute("data-scene-instance-id"), r.removeAttribute("data-animation-mode"), $s.delete(t);
+		}), s.renderLists.dispose(), s.dispose(), s.forceContextLoss(), s.domElement.remove(), r.removeAttribute("data-scene-instance-id"), r.removeAttribute("data-animation-mode"), rc.delete(t);
 	};
 	return x.cleanup = w, w;
 };
-export { bc as default };
+export { Sc as default };
