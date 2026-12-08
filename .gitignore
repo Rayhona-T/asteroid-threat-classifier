@@ -6,6 +6,9 @@ env/
 **/node_modules/
 *.egg-info/
 
+# Generated Python package build output; keep the bundled frontend/build assets.
+components/streamlit-asteroid-scene/build/
+
 # Python generated files
 __pycache__/
 *.py[cod]

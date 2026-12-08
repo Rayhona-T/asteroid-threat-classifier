@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "streamlit-asteroid-scene"
-version = "0.0.1"
+version = "0.1.0"
 description = "Locally bundled 3D asteroid visualization for Streamlit"
 readme = "README.md"
-license = "LicenseRef-Proprietary"
-license-files = ["LICENSE"]
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES"]
 requires-python = ">=3.10"
-authors = [{ name = "Asteroid Threat Classifier contributors", email = "noreply@example.invalid" }]
+authors = [{ name = "Asteroid Threat Classifier contributors" }]
 dependencies = ["streamlit >= 1.51"]
 
 [tool.setuptools.packages.find]
